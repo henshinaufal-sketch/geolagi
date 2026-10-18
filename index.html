@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kamus Geologi Saya</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Buku lapangan: daftar istilah di kiri, kartu definisi di kanan; warna kategori meniru warna peta geologi */
+:root {
+  --bg: #eef0ec;
+  --surface: #ffffff;
+  --ink: #1c2321;
+  --muted: #5a6560;
+  --line: #d4d9d3;
+  --accent: #2c6a5d;
+  --accent-ink: #ffffff;
+  --mark: #f1dd8a;
+  --danger: #a33a2a;
+
+  --k-mineralogi: #7d4fa8;
+  --k-petrologi: #b2453e;
+  --k-struktur: #33689f;
+  --k-stratigrafi: #a77a1f;
+  --k-geomorfologi: #47804b;
+  --k-vulkanologi: #c9571f;
+  --k-paleontologi: #77654a;
+  --k-tektonik: #26807f;
+  --k-ekonomi: #8f6f14;
+  --k-saya: #5a6560;
+
+  --f-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --surface: #19201d; --ink: #e4eae6; --muted: #97a39d; --line: #2b3531;
+    --accent: #6cc0aa; --accent-ink: #0c1412; --mark: #6b5a17; --danger: #e8806e;
+    --k-mineralogi: #b48ae0; --k-petrologi: #e57f77; --k-struktur: #79a9e0; --k-stratigrafi: #d9ad55;
+    --k-geomorfologi: #82c086; --k-vulkanologi: #f08e5a; --k-paleontologi: #bba582; --k-tektonik: #62c3c1;
+    --k-ekonomi: #d2b04c; --k-saya: #97a39d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #19201d; --ink: #e4eae6; --muted: #97a39d; --line: #2b3531;
+  --accent: #6cc0aa; --accent-ink: #0c1412; --mark: #6b5a17; --danger: #e8806e;
+  --k-mineralogi: #b48ae0; --k-petrologi: #e57f77; --k-struktur: #79a9e0; --k-stratigrafi: #d9ad55;
+  --k-geomorfologi: #82c086; --k-vulkanologi: #f08e5a; --k-paleontologi: #bba582; --k-tektonik: #62c3c1;
+  --k-ekonomi: #d2b04c; --k-saya: #97a39d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Kepala */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
+.brand h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 5vw, 42px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.brand p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
+  padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.danger { color: var(--danger); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+
+/* Kolom stratigrafi: komposisi kategori */
+.strata { display: flex; height: 14px; border-radius: 3px; overflow: hidden; border: 1px solid var(--line); }
+.strata span { display: block; height: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 4px 11px 4px 9px; cursor: pointer; font-size: 14px;
+}
+.chip .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--c); flex: none; }
+.chip .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); font-weight: 600; }
+
+.search { position: relative; }
+.search input {
+  width: 100%; padding: 12px 14px 12px 42px; font-size: 17px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+}
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* Isi utama */
+.main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.listpane { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-width: 0; }
+.az { display: flex; flex-wrap: wrap; gap: 2px; padding: 10px; border-bottom: 1px solid var(--line); }
+.az button {
+  width: 26px; height: 26px; border: 0; background: none; border-radius: 4px; cursor: pointer;
+  font-family: var(--f-mono); font-size: 13px;
+}
+.az button:hover:not(:disabled) { background: var(--bg); }
+.az button:disabled { color: var(--line); cursor: default; }
+.list { max-height: 68vh; overflow-y: auto; padding-bottom: 6px; }
+.list h3 {
+  position: sticky; top: 0; margin: 0; padding: 6px 14px; background: var(--surface);
+  font-family: var(--f-display); font-weight: 400; font-size: 18px; color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.item {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 10px; align-items: baseline;
+  width: 100%; text-align: left; border: 0; background: none; cursor: pointer;
+  padding: 8px 14px;
+}
+.item:hover { background: var(--bg); }
+.item[aria-current="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.item .sw { width: 9px; height: 9px; border-radius: 2px; background: var(--c); transform: translateY(-1px); }
+.item .t { font-weight: 600; }
+.item .en { color: var(--muted); font-style: italic; font-size: 14px; margin-left: 6px; }
+.item .own { font-family: var(--f-mono); font-size: 11px; color: var(--accent); margin-left: 6px; letter-spacing: .04em; }
+.empty { padding: 20px 14px; color: var(--muted); }
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+.detail { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 28px clamp(18px, 4vw, 36px); min-width: 0; }
+.detail .kat { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--c); }
+.detail .kat .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.detail h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; margin: 10px 0 2px; text-wrap: balance; overflow-wrap: anywhere; }
+.detail .en { color: var(--muted); font-style: italic; font-size: 18px; margin: 0; }
+.detail .def { font-size: 18px; line-height: 1.65; max-width: 62ch; margin: 20px 0 0; white-space: pre-line; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 22px 0 0; padding: 14px 16px; border-left: 3px solid var(--c); background: var(--bg); border-radius: 0 6px 6px 0; max-width: 62ch; }
+.facts dt { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; }
+.facts dd { margin: 0; font-family: var(--f-mono); font-size: 14px; overflow-wrap: anywhere; }
+.related { margin-top: 26px; }
+.related h4, .sectlabel { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.related .chips .chip { font-size: 14px; }
+.ownbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ownbar .note { color: var(--muted); font-size: 14px; margin-right: auto; }
+
+/* Formulir */
+.panel { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 22px clamp(16px, 3vw, 28px); }
+.panel h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
+.panel > p { margin: 0 0 16px; color: var(--muted); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: 14px; font-weight: 600; }
+.field small { color: var(--muted); font-size: 13px; }
+.field input, .field select, .field textarea {
+  padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); width: 100%;
+}
+.field textarea { resize: vertical; min-height: 110px; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.form .row { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.err { color: var(--danger); font-size: 14px; }
+
+details.data { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+details.data summary { padding: 14px 18px; cursor: pointer; font-weight: 600; }
+details.data .inner { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+details.data textarea { width: 100%; min-height: 140px; font-family: var(--f-mono); font-size: 13px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.status { font-size: 14px; color: var(--accent); min-height: 1.4em; }
+
+footer { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .detail { order: -1; }
+  .list { max-height: 50vh; }
+  .form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .detail.swap { animation: rise .22s ease-out; }
+  @keyframes rise { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Kamus Geologi Saya</h1>
+      <p id="tagline">Istilah geologi dalam bahasa Indonesia, lengkap dengan padanan Inggrisnya.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnAcak" type="button">Istilah acak</button>
+      <button class="btn primary" id="btnTambah" type="button">+ Tambah istilah</button>
+    </div>
+  </header>
+
+  <div class="strata" id="strata" aria-hidden="true"></div>
+  <div class="chips" id="katChips" role="group" aria-label="Saring menurut kategori"></div>
+
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Cari istilah, padanan Inggris, atau isi definisi… (mis. subduksi, fault, kalsit)" autocomplete="off" aria-label="Cari istilah">
+  </div>
+
+  <section class="panel" id="formPanel" hidden>
+    <h2 id="formTitle">Tambah istilah</h2>
+    <p>Istilah buatanmu disimpan di browser ini dan langsung muncul di kamus.</p>
+    <form class="form" id="form" novalidate>
+      <div class="field">
+        <label for="fT">Istilah</label>
+        <input id="fT" required placeholder="mis. Gneis">
+      </div>
+      <div class="field">
+        <label for="fEn">Padanan Inggris</label>
+        <input id="fEn" placeholder="mis. Gneiss">
+      </div>
+      <div class="field">
+        <label for="fK">Kategori</label>
+        <select id="fK"></select>
+      </div>
+      <div class="field">
+        <label for="fR">Istilah terkait</label>
+        <input id="fR" placeholder="mis. Sekis, Foliasi">
+        <small>Pisahkan dengan koma. Yang ada di kamus akan jadi tautan.</small>
+      </div>
+      <div class="field full">
+        <label for="fD">Definisi</label>
+        <textarea id="fD" required placeholder="Tulis definisi dengan kata-katamu sendiri."></textarea>
+      </div>
+      <div class="field full">
+        <label for="fX">Data tambahan</label>
+        <textarea id="fX" style="min-height:76px" placeholder="Satu baris satu data, format Label: nilai&#10;Protolit: Granit&#10;Derajat: Tinggi"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn primary" type="submit" id="fSave">Simpan</button>
+        <button class="btn" type="button" id="fCancel">Batal</button>
+        <span class="err" id="fErr"></span>
+      </div>
+    </form>
+  </section>
+
+  <div class="main">
+    <nav class="listpane" aria-label="Daftar istilah">
+      <div class="az" id="az"></div>
+      <div class="list" id="list"></div>
+    </nav>
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </div>
+
+  <details class="data" id="dataBox">
+    <summary>Cadangkan atau pindahkan istilah buatanmu</summary>
+    <div class="inner">
+      <p class="sectlabel" style="margin:0">Ekspor</p>
+      <textarea id="exportBox" readonly aria-label="Data ekspor"></textarea>
+      <div class="actions"><button class="btn small" type="button" id="btnCopy">Salin</button></div>
+      <p class="sectlabel" style="margin:8px 0 0">Impor</p>
+      <textarea id="importBox" placeholder="Tempel data JSON hasil ekspor di sini" aria-label="Data impor"></textarea>
+      <div class="actions"><button class="btn small" type="button" id="btnImport">Impor</button></div>
+      <div class="status" id="dataStatus"></div>
+    </div>
+  </details>
+
+  <footer>
+    <span id="count"></span> Istilah buatanmu tersimpan di browser ini saja, jadi cadangkan lewat menu di atas sebelum membersihkan data browser.
+  </footer>
+</div>
+
+<script>
+const KAT = {
+  mineralogi:   { nama: "Mineralogi" },
+  petrologi:    { nama: "Petrologi" },
+  struktur:     { nama: "Geologi Struktur" },
+  stratigrafi:  { nama: "Stratigrafi" },
+  geomorfologi: { nama: "Geomorfologi" },
+  vulkanologi:  { nama: "Vulkanologi" },
+  paleontologi: { nama: "Paleontologi" },
+  tektonik:     { nama: "Tektonik" },
+  ekonomi:      { nama: "Geologi Ekonomi" },
+  saya:         { nama: "Lainnya" }
+};
+
+const BAWAAN = [
+  { id: "kuarsa", t: "Kuarsa", en: "Quartz", k: "mineralogi", d: "Mineral silikat yang tersusun dari silikon dioksida dan termasuk mineral paling melimpah di kerak benua. Keras, tahan pelapukan, tidak memiliki belahan, dan pecah dengan pecahan konkoidal.", x: { "Rumus": "SiO₂", "Kekerasan Mohs": "7", "Sistem kristal": "Trigonal" }, r: ["skala-mohs", "granit", "batupasir"] },
+  { id: "feldspar", t: "Feldspar", en: "Feldspar", k: "mineralogi", d: "Kelompok mineral aluminosilikat yang paling melimpah di kerak bumi. Dibagi menjadi feldspar alkali (kaya K–Na) dan plagioklas (seri Na–Ca). Memiliki belahan dua arah yang hampir saling tegak lurus.", x: { "Kekerasan Mohs": "6–6,5" }, r: ["granit", "andesit", "kuarsa"] },
+  { id: "kalsit", t: "Kalsit", en: "Calcite", k: "mineralogi", d: "Mineral karbonat penyusun utama batugamping dan marmer. Berbuih bila ditetesi HCl encer dan memiliki belahan rombohedral tiga arah.", x: { "Rumus": "CaCO₃", "Kekerasan Mohs": "3", "Sistem kristal": "Trigonal" }, r: ["batugamping", "marmer", "karst"] },
+  { id: "olivin", t: "Olivin", en: "Olivine", k: "mineralogi", d: "Mineral silikat Mg–Fe berwarna hijau zaitun, umum dijumpai pada batuan beku ultrabasa dan basa seperti peridotit dan basal.", x: { "Rumus": "(Mg,Fe)₂SiO₄", "Kekerasan Mohs": "6,5–7", "Sistem kristal": "Ortorombik" }, r: ["basal", "magma"] },
+  { id: "pirit", t: "Pirit", en: "Pyrite", k: "mineralogi", d: "Mineral sulfida besi berkilap logam kuning keemasan yang sering dijuluki \"emas palsu\". Kristalnya sering berbentuk kubus, dengan cerat hitam kehijauan.", x: { "Rumus": "FeS₂", "Kekerasan Mohs": "6–6,5", "Sistem kristal": "Isometrik" }, r: ["bijih", "kilap"] },
+  { id: "biotit", t: "Biotit", en: "Biotite", k: "mineralogi", d: "Mineral mika hitam kaya Fe–Mg yang membelah sempurna satu arah menjadi lembaran tipis. Umum pada granit dan sekis.", x: { "Kekerasan Mohs": "2,5–3", "Sistem kristal": "Monoklin" }, r: ["granit", "sekis", "belahan"] },
+  { id: "skala-mohs", t: "Skala Mohs", en: "Mohs hardness scale", k: "mineralogi", d: "Skala relatif kekerasan mineral dari 1 sampai 10 berdasarkan kemampuan saling menggores. Disusun oleh Friedrich Mohs pada 1812. Setiap mineral dapat menggores mineral dengan angka yang lebih kecil.", x: { "1–5": "Talk · Gipsum · Kalsit · Fluorit · Apatit", "6–10": "Ortoklas · Kuarsa · Topaz · Korundum · Intan", "Pembanding": "Kuku ≈ 2,5 · Kaca ≈ 5,5" }, r: ["kuarsa", "kalsit"] },
+  { id: "belahan", t: "Belahan", en: "Cleavage", k: "mineralogi", d: "Kecenderungan mineral untuk pecah mengikuti bidang lemah yang sejajar di dalam struktur kristalnya sehingga menghasilkan permukaan rata. Berbeda dengan pecahan (fracture) yang tidak mengikuti bidang tertentu.", r: ["biotit", "kalsit", "kilap"] },
+  { id: "kilap", t: "Kilap", en: "Luster", k: "mineralogi", d: "Kenampakan permukaan mineral ketika memantulkan cahaya. Dibagi menjadi kilap logam (misalnya pirit dan galena) dan kilap bukan logam (kaca, mutiara, lemak, sutra, tanah).", r: ["pirit", "belahan"] },
+
+  { id: "batuan-beku", t: "Batuan beku", en: "Igneous rock", k: "petrologi", d: "Batuan yang terbentuk dari pembekuan magma atau lava. Disebut intrusif (plutonik) bila membeku di bawah permukaan dan berbutir kasar, dan ekstrusif (vulkanik) bila membeku di permukaan dan berbutir halus.", r: ["magma", "granit", "basal", "andesit"] },
+  { id: "granit", t: "Granit", en: "Granite", k: "petrologi", d: "Batuan beku intrusif asam berbutir kasar yang tersusun atas kuarsa, feldspar alkali, plagioklas, serta sedikit mika atau hornblenda.", x: { "Kandungan SiO₂": "> 63% (asam)", "Tekstur": "Faneritik" }, r: ["batuan-beku", "kuarsa", "feldspar", "biotit"] },
+  { id: "basal", t: "Basal", en: "Basalt", k: "petrologi", d: "Batuan beku ekstrusif basa berbutir halus dan berwarna gelap, tersusun atas plagioklas dan piroksen, kadang dengan olivin. Penyusun utama kerak samudra.", x: { "Kandungan SiO₂": "45–52% (basa)", "Tekstur": "Afanitik" }, r: ["batuan-beku", "olivin", "lava"] },
+  { id: "andesit", t: "Andesit", en: "Andesite", k: "petrologi", d: "Batuan beku vulkanik intermediet yang umum di busur gunung api zona subduksi, termasuk di Indonesia. Banyak dipakai sebagai batu bangunan, salah satunya pada Candi Borobudur.", x: { "Kandungan SiO₂": "52–63% (intermediet)", "Tekstur": "Umumnya porfiritik" }, r: ["subduksi", "stratovolkano", "feldspar"] },
+  { id: "batuan-sedimen", t: "Batuan sedimen", en: "Sedimentary rock", k: "petrologi", d: "Batuan yang terbentuk dari pengendapan lalu pembatuan (litifikasi) material hasil pelapukan, sisa organisme, atau presipitasi kimia.", r: ["batupasir", "batugamping", "lapisan", "fasies"] },
+  { id: "batupasir", t: "Batupasir", en: "Sandstone", k: "petrologi", d: "Batuan sedimen klastik berukuran butir pasir, umumnya didominasi kuarsa. Sering menjadi batuan reservoir minyak, gas bumi, dan air tanah.", x: { "Ukuran butir": "0,0625–2 mm (skala Wentworth)" }, r: ["batuan-sedimen", "kuarsa"] },
+  { id: "batugamping", t: "Batugamping", en: "Limestone", k: "petrologi", d: "Batuan sedimen yang terutama tersusun atas kalsium karbonat (kalsit). Banyak terbentuk dari cangkang dan kerangka organisme laut seperti koral dan foraminifera.", r: ["kalsit", "karst", "foraminifera", "marmer"] },
+  { id: "batuan-metamorf", t: "Batuan metamorf", en: "Metamorphic rock", k: "petrologi", d: "Batuan yang berubah mineralogi dan teksturnya akibat suhu dan tekanan tinggi tanpa melebur. Batuan asalnya disebut protolit.", r: ["marmer", "sekis", "foliasi"] },
+  { id: "marmer", t: "Marmer", en: "Marble", k: "petrologi", d: "Batuan metamorf tidak berfoliasi hasil rekristalisasi batugamping atau dolomit.", x: { "Protolit": "Batugamping / dolomit", "Struktur": "Non-foliasi" }, r: ["batugamping", "kalsit", "batuan-metamorf"] },
+  { id: "sekis", t: "Sekis", en: "Schist", k: "petrologi", d: "Batuan metamorf derajat menengah dengan foliasi kuat (skistositas) karena mineral pipih seperti mika tersusun sejajar.", x: { "Derajat metamorfisme": "Menengah" }, r: ["foliasi", "biotit", "batuan-metamorf"] },
+  { id: "foliasi", t: "Foliasi", en: "Foliation", k: "petrologi", d: "Struktur planar pada batuan metamorf akibat penjajaran mineral pipih atau memanjang di bawah tekanan terarah. Contohnya belahan batusabak, skistositas, dan perlapisan gneis.", r: ["sekis", "batuan-metamorf"] },
+  { id: "magma", t: "Magma", en: "Magma", k: "petrologi", d: "Batuan cair pijar bersuhu tinggi di bawah permukaan bumi yang biasanya mengandung kristal dan gas terlarut. Setelah keluar ke permukaan disebut lava.", x: { "Suhu": "± 700–1.200 °C" }, r: ["lava", "batuan-beku", "kaldera"] },
+
+  { id: "sesar", t: "Sesar", en: "Fault", k: "struktur", d: "Rekahan pada batuan yang telah mengalami pergeseran di sepanjang bidangnya. Jenis utamanya adalah sesar normal, sesar naik, dan sesar mendatar.", r: ["sesar-naik", "kekar", "jurus-kemiringan"] },
+  { id: "sesar-naik", t: "Sesar naik", en: "Reverse fault", k: "struktur", d: "Sesar dengan blok atap (hanging wall) yang bergerak naik relatif terhadap blok alas (footwall) akibat gaya kompresi. Bila bidangnya landai (< 45°), disebut sesar anjak (thrust fault).", r: ["sesar", "lipatan", "subduksi"] },
+  { id: "lipatan", t: "Lipatan", en: "Fold", k: "struktur", d: "Lengkungan lapisan batuan akibat deformasi plastis, umumnya karena gaya kompresi.", r: ["antiklin", "sinklin"] },
+  { id: "antiklin", t: "Antiklin", en: "Anticline", k: "struktur", d: "Lipatan yang cembung ke atas dengan batuan tertua berada di bagian inti. Merupakan perangkap minyak dan gas bumi yang klasik.", r: ["sinklin", "lipatan"] },
+  { id: "sinklin", t: "Sinklin", en: "Syncline", k: "struktur", d: "Lipatan yang cekung ke atas dengan batuan termuda berada di bagian inti.", r: ["antiklin", "lipatan"] },
+  { id: "kekar", t: "Kekar", en: "Joint", k: "struktur", d: "Rekahan pada batuan yang tidak atau hampir tidak mengalami pergeseran.", r: ["sesar"] },
+  { id: "jurus-kemiringan", t: "Jurus dan kemiringan", en: "Strike and dip", k: "struktur", d: "Pasangan pengukuran orientasi suatu bidang. Jurus adalah arah garis horizontal pada bidang terhadap utara; kemiringan adalah sudut bidang terhadap horizontal. Diukur dengan kompas geologi.", x: { "Contoh notasi": "N 120° E / 35°" }, r: ["sesar", "lapisan"] },
+
+  { id: "hukum-superposisi", t: "Hukum superposisi", en: "Law of superposition", k: "stratigrafi", d: "Prinsip bahwa pada urutan lapisan yang belum terganggu, lapisan di bawah lebih tua daripada lapisan di atasnya. Dirumuskan oleh Nicolas Steno pada 1669.", r: ["lapisan", "ketidakselarasan"] },
+  { id: "lapisan", t: "Lapisan", en: "Bed, stratum", k: "stratigrafi", d: "Satuan batuan sedimen berbentuk lembaran yang dibatasi bidang perlapisan di atas dan di bawahnya.", r: ["hukum-superposisi", "formasi"] },
+  { id: "formasi", t: "Formasi", en: "Formation", k: "stratigrafi", d: "Satuan dasar litostratigrafi resmi yang memiliki ciri litologi khas dan dapat dipetakan. Dinamai menurut lokasi tipenya, misalnya Formasi Nanggulan di Kulon Progo.", r: ["lapisan", "fasies"] },
+  { id: "ketidakselarasan", t: "Ketidakselarasan", en: "Unconformity", k: "stratigrafi", d: "Bidang erosi atau non-pengendapan yang memisahkan dua satuan batuan berbeda umur, menandakan rentang waktu yang hilang dari catatan batuan. Jenisnya antara lain ketidakselarasan bersudut, disconformity, dan nonconformity.", r: ["hukum-superposisi", "lapisan"] },
+  { id: "fasies", t: "Fasies", en: "Facies", k: "stratigrafi", d: "Ciri keseluruhan suatu batuan (litologi, struktur sedimen, kandungan fosil) yang mencerminkan lingkungan pengendapannya.", r: ["batuan-sedimen", "formasi", "delta"] },
+
+  { id: "karst", t: "Karst", en: "Karst", k: "geomorfologi", d: "Bentang alam pada batuan yang mudah larut, terutama batugamping, yang ditandai gua, dolina, sungai bawah tanah, dan perbukitan kerucut. Contohnya kawasan Gunung Sewu di selatan Jawa.", r: ["batugamping", "kalsit"] },
+  { id: "delta", t: "Delta", en: "Delta", k: "geomorfologi", d: "Endapan sedimen di muara sungai yang terbentuk ketika sungai memasuki laut atau danau dan kehilangan energi. Contohnya Delta Mahakam di Kalimantan Timur.", r: ["meander", "fasies"] },
+  { id: "meander", t: "Meander", en: "Meander", k: "geomorfologi", d: "Kelokan sungai di dataran landai yang terbentuk karena erosi di sisi luar kelokan dan pengendapan di sisi dalam (point bar). Kelokan yang terputus membentuk danau tapal kuda (oxbow lake).", r: ["delta"] },
+
+  { id: "lava", t: "Lava", en: "Lava", k: "vulkanologi", d: "Magma yang telah keluar ke permukaan bumi. Aliran lava basal dibedakan menjadi pahoehoe (permukaan halus bergelombang) dan aa (permukaan kasar berbongkah).", r: ["magma", "basal"] },
+  { id: "piroklastik", t: "Piroklastik", en: "Pyroclastic", k: "vulkanologi", d: "Material yang dilontarkan oleh letusan eksplosif. Awan panas atau aliran piroklastik adalah campuran gas panas dan material ini yang meluncur cepat menuruni lereng gunung api.", x: { "Abu": "< 2 mm", "Lapili": "2–64 mm", "Bom / blok": "> 64 mm" }, r: ["tefra", "stratovolkano", "lahar"] },
+  { id: "tefra", t: "Tefra", en: "Tephra", k: "vulkanologi", d: "Istilah umum untuk semua material piroklastik yang dilontarkan ke udara saat letusan, tanpa memandang ukurannya.", r: ["piroklastik"] },
+  { id: "kaldera", t: "Kaldera", en: "Caldera", k: "vulkanologi", d: "Depresi vulkanik besar berbentuk kuali, umumnya berdiameter lebih dari 1 km, yang terbentuk saat atap dapur magma runtuh setelah erupsi besar. Contohnya Danau Toba.", x: { "Ukuran Kaldera Toba": "± 100 × 30 km" }, r: ["stratovolkano", "magma"] },
+  { id: "stratovolkano", t: "Stratovolkano", en: "Stratovolcano", k: "vulkanologi", d: "Gunung api berbentuk kerucut curam yang tersusun atas perselingan lava dan endapan piroklastik. Umumnya terbentuk di zona subduksi, seperti Merapi dan Semeru.", r: ["andesit", "piroklastik", "subduksi"] },
+  { id: "lahar", t: "Lahar", en: "Lahar", k: "vulkanologi", d: "Aliran campuran material vulkanik dan air yang meluncur di lembah sungai. Lahar dingin dipicu hujan lebat pada endapan erupsi. Kata ini berasal dari bahasa Jawa dan kini dipakai secara internasional.", r: ["piroklastik", "stratovolkano"] },
+
+  { id: "fosil", t: "Fosil", en: "Fossil", k: "paleontologi", d: "Sisa atau jejak organisme masa lampau yang terawetkan di dalam batuan, umumnya berumur lebih dari 10.000 tahun.", r: ["fosil-indeks", "foraminifera"] },
+  { id: "fosil-indeks", t: "Fosil indeks", en: "Index fossil", k: "paleontologi", d: "Fosil yang hidup dalam rentang waktu pendek, menyebar luas, dan mudah dikenali, sehingga berguna untuk menentukan umur dan mengorelasikan lapisan batuan.", r: ["fosil", "foraminifera", "formasi"] },
+  { id: "foraminifera", t: "Foraminifera", en: "Foraminifera", k: "paleontologi", d: "Organisme laut bersel satu yang memiliki cangkang, umumnya dari karbonat. Foraminifera planktonik banyak dipakai sebagai fosil indeks dalam biostratigrafi.", r: ["fosil-indeks", "batugamping"] },
+
+  { id: "lempeng-tektonik", t: "Lempeng tektonik", en: "Plate tectonics", k: "tektonik", d: "Teori bahwa litosfer terbagi menjadi lempeng-lempeng kaku yang bergerak di atas astenosfer. Batas antarlempeng bersifat divergen, konvergen, atau transform.", x: { "Laju gerak": "± 2–10 cm/tahun" }, r: ["subduksi", "palung"] },
+  { id: "subduksi", t: "Subduksi", en: "Subduction", k: "tektonik", d: "Proses menunjamnya lempeng samudra di bawah lempeng lain pada batas konvergen. Menghasilkan palung, busur gunung api, dan gempa bumi dalam, seperti di selatan Jawa dan barat Sumatra.", r: ["palung", "zona-benioff", "stratovolkano"] },
+  { id: "zona-benioff", t: "Zona Benioff", en: "Wadati–Benioff zone", k: "tektonik", d: "Zona miring sumber gempa bumi yang mengikuti lempeng yang menunjam, hingga kedalaman sekitar 700 km.", r: ["subduksi"] },
+  { id: "palung", t: "Palung", en: "Trench", k: "tektonik", d: "Depresi dasar laut yang panjang dan dalam, tempat lempeng samudra mulai menunjam. Contohnya Palung Sunda (Palung Jawa).", r: ["subduksi", "lempeng-tektonik"] },
+
+  { id: "bijih", t: "Bijih", en: "Ore", k: "ekonomi", d: "Batuan atau mineral yang mengandung logam dengan kadar yang cukup ekonomis untuk ditambang.", r: ["endapan-porfiri", "pirit"] },
+  { id: "endapan-porfiri", t: "Endapan porfiri", en: "Porphyry deposit", k: "ekonomi", d: "Endapan bijih tembaga, sering disertai emas atau molibdenum, berkadar rendah tetapi bertonase besar yang berkaitan dengan intrusi porfiritik. Contohnya Grasberg di Papua dan Batu Hijau di Sumbawa.", r: ["bijih", "magma"] },
+  { id: "batubara", t: "Batubara", en: "Coal", k: "ekonomi", d: "Batuan sedimen organik yang mudah terbakar, terbentuk dari timbunan tumbuhan rawa yang terkubur lalu mengalami pembatubaraan.", x: { "Peringkat": "Lignit → Subbituminus → Bituminus → Antrasit" }, r: ["batuan-sedimen"] }
+];
+
+/* ---------- Penyimpanan istilah milik sendiri ---------- */
+const KEY = "kamus-geologi-saya-v1";
+function muatSaya() {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function simpanSaya() {
+  try { localStorage.setItem(KEY, JSON.stringify(saya)); } catch (e) {}
+}
+let saya = muatSaya();
+
+const state = { q: "", kat: null, sel: null, editId: null, konfirmHapus: false };
+
+function semua() {
+  return BAWAAN.concat(saya.map(s => Object.assign({}, s, { own: true })));
+}
+function byId(id) { return semua().find(e => e.id === id); }
+
+const norm = s => (s || "").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const esc = s => (s || "").toString().replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function sorot(teks) {
+  const t = esc(teks);
+  const q = state.q.trim();
+  if (!q) return t;
+  const re = new RegExp("(" + esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+  return t.replace(re, "<mark>$1</mark>");
+}
+function slug(s) {
+  return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "istilah";
+}
+function huruf(e) {
+  const h = norm(e.t).charAt(0).toUpperCase();
+  return /[A-Z]/.test(h) ? h : "#";
+}
+
+function tersaring() {
+  const q = norm(state.q.trim());
+  return semua()
+    .filter(e => !state.kat || e.k === state.kat)
+    .filter(e => !q || norm(e.t).includes(q) || norm(e.en).includes(q) || norm(e.d).includes(q))
+    .sort((a, b) => {
+      if (q) {
+        const sa = norm(a.t).startsWith(q) ? 0 : norm(a.t).includes(q) || norm(a.en).includes(q) ? 1 : 2;
+        const sb = norm(b.t).startsWith(q) ? 0 : norm(b.t).includes(q) || norm(b.en).includes(q) ? 1 : 2;
+        if (sa !== sb) return sa - sb;
+      }
+      return a.t.localeCompare(b.t, "id");
+    });
+}
+
+/* ---------- Render ---------- */
+const $ = id => document.getElementById(id);
+const warna = k => `var(--k-${KAT[k] ? k : "saya"})`;
+
+function renderKategori() {
+  const all = semua();
+  const hitung = {};
+  all.forEach(e => { hitung[e.k] = (hitung[e.k] || 0) + 1; });
+  const kunci = Object.keys(KAT).filter(k => hitung[k]);
+  $("strata").innerHTML = kunci.map(k => `<span style="flex:${hitung[k]};background:${warna(k)}"></span>`).join("");
+  $("katChips").innerHTML =
+    `<button class="chip" type="button" data-k="" aria-pressed="${!state.kat}">Semua <span class="n">${all.length}</span></button>` +
+    kunci.map(k => `<button class="chip" type="button" data-k="${k}" style="--c:${warna(k)}" aria-pressed="${state.kat === k}"><span class="sw"></span>${KAT[k].nama} <span class="n">${hitung[k]}</span></button>`).join("");
+  $("count").textContent = `${all.length} istilah, ${saya.length} buatanmu.`;
+}
+
+function renderDaftar() {
+  const data = tersaring();
+  const ada = new Set(data.map(huruf));
+  const abjad = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  $("az").innerHTML = abjad.map(h => `<button type="button" data-h="${h}" ${ada.has(h) ? "" : "disabled"} aria-label="Lompat ke huruf ${h}">${h}</button>`).join("");
+
+  if (!data.length) {
+    $("list").innerHTML = `<p class="empty">Tidak ada istilah yang cocok dengan “${esc(state.q)}”. Coba kata lain, atau tambahkan sendiri lewat tombol + Tambah istilah.</p>`;
+    return;
+  }
+  const kelompok = state.q.trim() ? false : true;
+  let html = "", hNow = null;
+  data.forEach(e => {
+    const h = huruf(e);
+    if (kelompok && h !== hNow) { html += `<h3 id="h-${h}">${h}</h3>`; hNow = h; }
+    html += `<button class="item" type="button" data-id="${esc(e.id)}" style="--c:${warna(e.k)}" aria-current="${state.sel === e.id}">
+      <span class="sw"></span>
+      <span><span class="t">${sorot(e.t)}</span>${e.en ? `<span class="en">${sorot(e.en)}</span>` : ""}${e.own ? `<span class="own">SAYA</span>` : ""}</span>
+    </button>`;
+  });
+  $("list").innerHTML = html;
+}
+
+function renderDetail(animasi) {
+  const el = $("detail");
+  const e = state.sel && byId(state.sel);
+  if (!e) {
+    el.innerHTML = `<p class="kat" style="--c:var(--muted)">Kamus</p><h2>Pilih istilah</h2><p class="def">Klik salah satu istilah di daftar, ketik di kolom pencarian, atau coba tombol Istilah acak.</p>`;
+    return;
+  }
+  const facts = e.x && Object.keys(e.x).length
+    ? `<dl class="facts">${Object.entries(e.x).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : "";
+  const rel = (e.r || []).map(r => byId(r) || byId(slug(r)) || semua().find(x => norm(x.t) === norm(r)));
+  const relHtml = (e.r || []).length ? `<div class="related"><h4>Istilah terkait</h4><div class="chips">${
+    (e.r || []).map((r, i) => rel[i]
+      ? `<button class="chip" type="button" data-go="${esc(rel[i].id)}" style="--c:${warna(rel[i].k)}"><span class="sw"></span>${esc(rel[i].t)}</button>`
+      : `<span class="chip" style="cursor:default;color:var(--muted)">${esc(r)}</span>`).join("")
+  }</div></div>` : "";
+  const own = e.own ? `<div class="ownbar">
+      <span class="note">Istilah buatanmu</span>
+      ${state.konfirmHapus
+        ? `<span class="err">Hapus “${esc(e.t)}” secara permanen?</span>
+           <button class="btn small danger" type="button" id="yaHapus">Ya, hapus</button>
+           <button class="btn small" type="button" id="batalHapus">Batal</button>`
+        : `<button class="btn small" type="button" id="btnEdit">Ubah</button>
+           <button class="btn small danger" type="button" id="btnHapus">Hapus</button>`}
+    </div>` : "";
+  el.innerHTML = `
+    <p class="kat" style="--c:${warna(e.k)}"><span class="sw"></span>${esc((KAT[e.k] || KAT.saya).nama)}</p>
+    <h2>${esc(e.t)}</h2>
+    ${e.en ? `<p class="en">${esc(e.en)}</p>` : ""}
+    <p class="def">${esc(e.d)}</p>
+    ${facts}${relHtml}${own}`;
+  if (animasi) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+}
+
+function renderSemua() { renderKategori(); renderDaftar(); renderDetail(false); }
+
+function pilih(id, gulir) {
+  state.sel = id; state.konfirmHapus = false;
+  renderDaftar(); renderDetail(true);
+  try { history.replaceState(null, "", "#" + id); } catch (err) {}
+  const it = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+  if (it) it.scrollIntoView({ block: "nearest" });
+  if (gulir && window.matchMedia("(max-width: 760px)").matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Interaksi ---------- */
+$("q").addEventListener("input", e => {
+  state.q = e.target.value;
+  renderDaftar();
+  const d = tersaring();
+  if (state.q.trim() && d.length) { state.sel = d[0].id; renderDaftar(); renderDetail(false); }
+});
+$("q").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; state.q = ""; renderDaftar(); } });
+$("katChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  state.kat = b.dataset.k || null;
+  renderKategori(); renderDaftar();
+});
+$("az").addEventListener("click", e => {
+  const b = e.target.closest("[data-h]"); if (!b) return;
+  if (state.q) { state.q = ""; $("q").value = ""; renderDaftar(); }
+  const h = $("h-" + b.dataset.h);
+  if (h) $("list").scrollTop = h.offsetTop - $("list").offsetTop;
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-id]"); if (b) pilih(b.dataset.id, true);
+});
+$("detail").addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { if (state.kat && byId(go.dataset.go).k !== state.kat) { state.kat = null; renderKategori(); } pilih(go.dataset.go); return; }
+  if (e.target.id === "btnEdit") bukaForm(state.sel);
+  if (e.target.id === "btnHapus") { state.konfirmHapus = true; renderDetail(false); }
+  if (e.target.id === "batalHapus") { state.konfirmHapus = false; renderDetail(false); }
+  if (e.target.id === "yaHapus") {
+    saya = saya.filter(s => s.id !== state.sel); simpanSaya();
+    state.sel = null; state.konfirmHapus = false; renderSemua(); renderEkspor();
+  }
+});
+$("btnAcak").addEventListener("click", () => {
+  const d = tersaring().filter(e => e.id !== state.sel);
+  const pool = d.length ? d : semua();
+  pilih(pool[Math.floor(Math.random() * pool.length)].id, true);
+});
+
+/* ---------- Formulir tambah / ubah ---------- */
+$("fK").innerHTML = Object.keys(KAT).map(k => `<option value="${k}">${KAT[k].nama}</option>`).join("");
+
+function bukaForm(id) {
+  state.editId = id || null;
+  const e = id ? saya.find(s => s.id === id) : null;
+  $("formTitle").textContent = e ? `Ubah “${e.t}”` : "Tambah istilah";
+  $("fT").value = e ? e.t : "";
+  $("fEn").value = e ? e.en || "" : "";
+  $("fK").value = e ? e.k : (state.kat || "petrologi");
+  $("fR").value = e ? (e.r || []).map(r => (byId(r) || { t: r }).t).join(", ") : "";
+  $("fD").value = e ? e.d : "";
+  $("fX").value = e && e.x ? Object.entries(e.x).map(([k, v]) => `${k}: ${v}`).join("\n") : "";
+  $("fErr").textContent = "";
+  $("formPanel").hidden = false;
+  $("formPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("fT").focus({ preventScroll: true });
+}
+function tutupForm() { $("formPanel").hidden = true; state.editId = null; }
+$("btnTambah").addEventListener("click", () => bukaForm(null));
+$("fCancel").addEventListener("click", tutupForm);
+
+$("form").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const t = $("fT").value.trim(), d = $("fD").value.trim();
+  if (!t || !d) { $("fErr").textContent = "Istilah dan definisi wajib diisi."; return; }
+  const bentrok = semua().find(e => norm(e.t) === norm(t) && e.id !== state.editId);
+  if (bentrok) { $("fErr").textContent = `“${bentrok.t}” sudah ada di kamus. Pakai nama lain atau buka istilah itu.`; return; }
+
+  const x = {};
+  $("fX").value.split("\n").forEach(baris => {
+    const i = baris.indexOf(":");
+    if (i > 0) { const k = baris.slice(0, i).trim(), v = baris.slice(i + 1).trim(); if (k && v) x[k] = v; }
+  });
+  const r = $("fR").value.split(",").map(s => s.trim()).filter(Boolean).map(s => {
+    const f = semua().find(e => norm(e.t) === norm(s));
+    return f ? f.id : s;
+  });
+  const entri = { id: state.editId || uniqId(t), t, en: $("fEn").value.trim(), k: $("fK").value, d, x, r };
+
+  if (state.editId) saya = saya.map(s => s.id === state.editId ? entri : s);
+  else saya.push(entri);
+  simpanSaya();
+  tutupForm();
+  state.q = ""; $("q").value = "";
+  if (state.kat && state.kat !== entri.k) state.kat = null;
+  renderKategori();
+  pilih(entri.id);
+  renderEkspor();
+});
+function uniqId(t) {
+  let base = "saya-" + slug(t), id = base, n = 2;
+  while (byId(id)) id = base + "-" + n++;
+  return id;
+}
+
+/* ---------- Ekspor / impor ---------- */
+function renderEkspor() {
+  $("exportBox").value = saya.length ? JSON.stringify(saya, null, 2) : "[]";
+}
+$("btnCopy").addEventListener("click", () => {
+  const box = $("exportBox");
+  const ok = () => { $("dataStatus").textContent = "Data disalin. Simpan di catatan atau file teks."; };
+  try {
+    navigator.clipboard.writeText(box.value).then(ok, () => { box.select(); $("dataStatus").textContent = "Teks sudah dipilih, tekan Ctrl+C untuk menyalin."; });
+  } catch (e) { box.select(); $("dataStatus").textContent = "Teks sudah dipilih, tekan Ctrl+C untuk menyalin."; }
+});
+$("btnImport").addEventListener("click", () => {
+  let data;
+  try { data = JSON.parse($("importBox").value); } catch (e) { $("dataStatus").textContent = "Format tidak dikenali. Tempel teks JSON persis seperti hasil ekspor."; return; }
+  if (!Array.isArray(data)) { $("dataStatus").textContent = "Data harus berupa daftar istilah hasil ekspor."; return; }
+  let masuk = 0;
+  data.forEach(e => {
+    if (!e || !e.t || !e.d) return;
+    const ada = saya.findIndex(s => s.id === e.id);
+    const bersih = { id: e.id && !BAWAAN.some(b => b.id === e.id) ? String(e.id) : uniqId(e.t), t: String(e.t), en: String(e.en || ""), k: KAT[e.k] ? e.k : "saya", d: String(e.d), x: e.x && typeof e.x === "object" ? e.x : {}, r: Array.isArray(e.r) ? e.r.map(String) : [] };
+    if (ada >= 0) saya[ada] = bersih; else saya.push(bersih);
+    masuk++;
+  });
+  simpanSaya(); renderSemua(); renderEkspor();
+  $("importBox").value = "";
+  $("dataStatus").textContent = `${masuk} istilah berhasil diimpor.`;
+});
+
+/* ---------- Mulai ---------- */
+const awal = (location.hash || "").slice(1);
+state.sel = byId(awal) ? awal : "subduksi";
+renderSemua();
+renderEkspor();
+</script>
+</html>
