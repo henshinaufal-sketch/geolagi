@@ -89,6 +89,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.danger { color: var(--danger); }
 .btn.small { padding: 5px 10px; font-size: 13px; }
+a.btn { display: inline-block; text-decoration: none; color: var(--ink); }
+.simlink {
+  display: flex; align-items: center; gap: 12px; margin-top: 22px; max-width: 62ch;
+  padding: 12px 14px; border: 1px dashed var(--accent); border-radius: 6px;
+  color: var(--ink); text-decoration: none;
+}
+.simlink:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.simlink b { color: var(--accent); }
+.simlink span { color: var(--muted); font-size: 14px; }
 
 /* Kolom stratigrafi: komposisi kategori */
 .strata { display: flex; height: 14px; border-radius: 3px; overflow: hidden; border: 1px solid var(--line); }
@@ -200,6 +209,7 @@ footer { color: var(--muted); font-size: 14px; }
       <p id="tagline">Istilah geologi dalam bahasa Indonesia, lengkap dengan padanan Inggrisnya.</p>
     </div>
     <div class="actions">
+      <a class="btn" href="lab.html">Lab simulasi</a>
       <button class="btn" id="btnAcak" type="button">Istilah acak</button>
       <button class="btn primary" id="btnTambah" type="button">+ Tambah istilah</button>
     </div>
@@ -277,6 +287,15 @@ footer { color: var(--muted); font-size: 14px; }
 </div>
 
 <script>
+/* Istilah yang punya simulasi di lab.html */
+const SIM_LAB = {
+  lipatan: "Lipatan, antiklin, dan sinklin", antiklin: "Lipatan, antiklin, dan sinklin", sinklin: "Lipatan, antiklin, dan sinklin",
+  sesar: "Jenis-jenis sesar", "sesar-naik": "Jenis-jenis sesar",
+  magma: "Pendinginan magma", "batuan-beku": "Pendinginan magma", granit: "Pendinginan magma", basal: "Pendinginan magma", andesit: "Pendinginan magma",
+  "skala-mohs": "Uji kekerasan Mohs", kuarsa: "Uji kekerasan Mohs", kalsit: "Uji kekerasan Mohs"
+};
+const SIM_ID = { "Lipatan, antiklin, dan sinklin": "lipatan", "Jenis-jenis sesar": "sesar", "Pendinginan magma": "magma", "Uji kekerasan Mohs": "mohs" };
+
 const KAT = {
   mineralogi:   { nama: "Mineralogi" },
   petrologi:    { nama: "Petrologi" },
@@ -471,7 +490,7 @@ function renderDetail(animasi) {
     <h2>${esc(e.t)}</h2>
     ${e.en ? `<p class="en">${esc(e.en)}</p>` : ""}
     <p class="def">${esc(e.d)}</p>
-    ${facts}${relHtml}${own}`;
+    ${facts}${SIM_LAB[e.id] ? `<a class="simlink" href="lab.html#${SIM_ID[SIM_LAB[e.id]]}"><b>Coba simulasinya →</b><span>${SIM_LAB[e.id]}</span></a>` : ""}${relHtml}${own}`;
   if (animasi) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
 }
 

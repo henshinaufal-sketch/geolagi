@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab Geologi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Lab: tiap simulasi = kanvas besar + panel kontrol; token sama dengan halaman kamus */
+:root {
+  --bg: #eef0ec;
+  --surface: #ffffff;
+  --ink: #1c2321;
+  --muted: #5a6560;
+  --line: #d4d9d3;
+  --accent: #2c6a5d;
+  --accent-ink: #ffffff;
+  --danger: #a33a2a;
+  --sky: #dde8ec;
+  --fault: #b0322a;
+
+  --f-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --surface: #19201d; --ink: #e4eae6; --muted: #97a39d; --line: #2b3531;
+    --accent: #6cc0aa; --accent-ink: #0c1412; --danger: #e8806e; --sky: #1c282d; --fault: #ff7b6b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #19201d; --ink: #e4eae6; --muted: #97a39d; --line: #2b3531;
+  --accent: #6cc0aa; --accent-ink: #0c1412; --danger: #e8806e; --sky: #1c282d; --fault: #ff7b6b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+  display: flex; flex-direction: column; gap: 28px;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+
+.top { display: flex; flex-direction: column; gap: 6px; }
+.back { font-weight: 600; text-decoration: none; font-size: 15px; }
+.top h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 5vw, 42px); line-height: 1.05; margin: 4px 0 0; }
+.top p { margin: 0; color: var(--muted); max-width: 62ch; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc a { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.toc a:hover { border-color: var(--muted); }
+
+.sim { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 22px clamp(16px, 3vw, 28px); scroll-margin-top: 16px; }
+.sim h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 0; }
+.sim .lead { margin: 4px 0 18px; color: var(--muted); max-width: 70ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 22px; align-items: start; }
+canvas { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--line); background: var(--sky); }
+.ctrl { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .lbl { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--f-mono); font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.field select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); width: 100%; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 18px; height: 18px; }
+.read { background: var(--bg); border-radius: 6px; padding: 12px 14px; font-size: 15px; }
+.read b { font-weight: 700; }
+.read p { margin: 0; }
+.read p + p { margin-top: 8px; }
+.name { font-family: var(--f-display); font-size: 24px; line-height: 1.15; margin: 0; }
+.tag { font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.legend div { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 14px; height: 14px; border-radius: 3px; flex: none; border: 1px solid var(--line); }
+.legend .pct { margin-left: auto; font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: 9px 16px; cursor: pointer; font-weight: 700; }
+.btn:active { transform: translateY(1px); }
+
+/* Mohs */
+.mohs-stage { display: flex; flex-direction: column; gap: 18px; }
+.slab {
+  position: relative; height: 170px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--slab, #ccc); overflow: hidden;
+  box-shadow: inset 0 -18px 30px rgb(0 0 0 / .12), inset 0 10px 20px rgb(255 255 255 / .18);
+}
+.slab .nm { position: absolute; left: 14px; bottom: 10px; font-family: var(--f-display); font-size: 22px; color: #1c2321; background: rgb(255 255 255 / .7); padding: 2px 10px; border-radius: 4px; }
+.mark { position: absolute; left: 12%; top: 48%; height: 4px; width: 0; transform: rotate(-8deg); transform-origin: left center; border-radius: 2px; }
+.mark.groove { background: linear-gradient(#0008, #fff6); box-shadow: 0 1px 0 #fff8; }
+.mark.powder { height: 7px; background: repeating-linear-gradient(90deg, #fffc 0 3px, transparent 3px 7px); opacity: .9; }
+.mark.faint { background: #0004; height: 2px; }
+.mark.go { transition: width .7s ease-out; width: 72%; }
+.scale { position: relative; height: 64px; }
+.scale .bar { position: absolute; left: 0; right: 0; top: 28px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--line), var(--muted)); }
+.scale .tick { position: absolute; top: 40px; transform: translateX(-50%); font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.scale .pin { position: absolute; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; transition: left .3s; }
+.scale .pin.t { top: 0; color: var(--accent); }
+.scale .pin.s { top: 0; color: var(--fault); }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark.go, .scale .pin { transition: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html">← Kembali ke kamus</a>
+    <h1>Lab Geologi</h1>
+    <p>Geser, pilih, dan lihat apa yang terjadi. Simulasi ini menyederhanakan proses aslinya supaya konsepnya mudah ditangkap.</p>
+    <nav class="toc" aria-label="Daftar simulasi">
+      <a href="#lipatan">Lipatan</a>
+      <a href="#sesar">Sesar</a>
+      <a href="#magma">Pendinginan magma</a>
+      <a href="#mohs">Uji kekerasan Mohs</a>
+    </nav>
+  </header>
+
+  <!-- 1. Lipatan -->
+  <section class="sim" id="lipatan">
+    <h2>Lipatan, antiklin, dan sinklin</h2>
+    <p class="lead">Tekan lapisan batuan dari samping, lalu kikis permukaannya. Perhatikan lapisan mana yang muncul di inti tiap lipatan.</p>
+    <div class="grid">
+      <canvas id="cvFold" aria-label="Penampang lapisan batuan yang terlipat"></canvas>
+      <div class="ctrl">
+        <div class="field">
+          <label for="foldAmp">Gaya kompresi <output id="foldAmpOut">60%</output></label>
+          <input id="foldAmp" type="range" min="0" max="100" value="60">
+        </div>
+        <label class="check"><input id="foldEro" type="checkbox" checked> Erosi permukaan</label>
+        <div class="read" id="foldRead"></div>
+        <div class="legend" id="foldLegend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sesar -->
+  <section class="sim" id="sesar">
+    <h2>Jenis-jenis sesar</h2>
+    <p class="lead">Pilih jenis sesar dan atur besar pergeserannya. Sesar normal dan naik digambar sebagai penampang, sesar mendatar dilihat dari atas seperti peta.</p>
+    <div class="grid">
+      <canvas id="cvFault" aria-label="Penampang atau peta sesar"></canvas>
+      <div class="ctrl">
+        <div class="field">
+          <label for="faultType">Jenis sesar</label>
+          <select id="faultType">
+            <option value="normal">Sesar normal (turun)</option>
+            <option value="naik">Sesar naik</option>
+            <option value="dekstral">Sesar mendatar menganan</option>
+            <option value="sinistral">Sesar mendatar mengiri</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="faultD">Pergeseran <output id="faultDOut">40 m</output></label>
+          <input id="faultD" type="range" min="0" max="100" value="40">
+        </div>
+        <div class="read" id="faultRead"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Magma -->
+  <section class="sim" id="magma">
+    <h2>Pendinginan magma</h2>
+    <p class="lead">Komposisi magma menentukan mineralnya, kecepatan pendinginan menentukan ukuran kristalnya. Gabungan keduanya memberi nama batuan beku.</p>
+    <div class="grid">
+      <canvas id="cvMagma" aria-label="Sayatan tekstur batuan beku"></canvas>
+      <div class="ctrl">
+        <div class="field">
+          <label for="sio2">Kandungan SiO₂ <output id="sio2Out">70%</output></label>
+          <input id="sio2" type="range" min="45" max="75" value="70">
+        </div>
+        <div class="field">
+          <label for="cool">Kecepatan pendinginan <output id="coolOut">lambat</output></label>
+          <input id="cool" type="range" min="0" max="100" value="15">
+        </div>
+        <div class="read" id="magmaRead"></div>
+        <div class="legend" id="magmaLegend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Mohs -->
+  <section class="sim" id="mohs">
+    <h2>Uji kekerasan Mohs</h2>
+    <p class="lead">Goreskan satu benda ke mineral. Benda yang lebih keras meninggalkan goresan permanen; yang lebih lunak hanya meninggalkan serbuk yang bisa dihapus.</p>
+    <div class="grid">
+      <div class="mohs-stage">
+        <div class="slab" id="slab"><span class="mark" id="markEl"></span><span class="nm" id="slabName"></span></div>
+        <div class="scale" id="scale" aria-hidden="true"><div class="bar"></div></div>
+      </div>
+      <div class="ctrl">
+        <div class="field">
+          <label for="tool">Alat penggores</label>
+          <select id="tool"></select>
+        </div>
+        <div class="field">
+          <label for="sample">Sampel mineral</label>
+          <select id="sample"></select>
+        </div>
+        <button class="btn" type="button" id="scratch">Gores</button>
+        <div class="read" id="mohsRead"><p>Pilih alat dan sampel, lalu tekan Gores.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+
+/* Warna batuan: sama di kedua tema karena kanvas punya latar sendiri */
+const ROCK = ["#6d5a55", "#b9945e", "#7f9174", "#d8c39a", "#94705f", "#c2b77e", "#5f6f7d"];
+
+function setup(cv, ratio) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth;
+  const H = Math.round(Math.min(W * ratio, 460));
+  cv.style.height = H + "px";
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const c = cv.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { c, W, H };
+}
+function label(c, text, x, y, opt = {}) {
+  c.font = `${opt.weight || 600} ${opt.size || 13}px "Source Sans 3", system-ui, sans-serif`;
+  c.textAlign = opt.align || "center";
+  c.textBaseline = "middle";
+  if (opt.halo !== false) {
+    c.lineWidth = 4; c.strokeStyle = opt.haloColor || "rgba(255,255,255,.8)"; c.strokeText(text, x, y);
+  }
+  c.fillStyle = opt.color || "#1c2321";
+  c.fillText(text, x, y);
+}
+function arrow(c, x1, y1, x2, y2, color, w = 2.5) {
+  const a = Math.atan2(y2 - y1, x2 - x1), hl = 9;
+  c.strokeStyle = color; c.fillStyle = color; c.lineWidth = w;
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - Math.cos(a) * hl * .6, y2 - Math.sin(a) * hl * .6); c.stroke();
+  c.beginPath(); c.moveTo(x2, y2);
+  c.lineTo(x2 - hl * Math.cos(a - .45), y2 - hl * Math.sin(a - .45));
+  c.lineTo(x2 - hl * Math.cos(a + .45), y2 - hl * Math.sin(a + .45));
+  c.closePath(); c.fill();
+}
+
+/* ---------- 1. Lipatan ---------- */
+const NL = 6;
+function drawFold() {
+  const amp = +$("foldAmp").value, ero = $("foldEro").checked;
+  $("foldAmpOut").textContent = amp + "%";
+  const { c, W, H } = setup($("cvFold"), 0.55);
+  const A = amp / 100 * H * 0.24, h = H * 0.095, Y0 = H * 0.93, eroY = H * 0.4;
+  const crest = W * 0.28, trough = W * 0.78;
+  const f = x => Math.cos(2 * Math.PI * (x - crest) / W);
+  const top = (i, x) => Y0 - i * h - A * f(x);
+
+  c.fillStyle = css("--sky"); c.fillRect(0, 0, W, H);
+  c.save();
+  if (ero) { c.beginPath(); c.rect(0, eroY, W, H); c.clip(); }
+  // batuan dasar
+  c.beginPath(); c.moveTo(0, H);
+  for (let x = 0; x <= W; x += 4) c.lineTo(x, top(0, x));
+  c.lineTo(W, H); c.closePath(); c.fillStyle = ROCK[6]; c.fill();
+  for (let i = 1; i <= NL; i++) {
+    c.beginPath();
+    for (let x = 0; x <= W + 4; x += 4) c.lineTo(x, top(i, x));
+    for (let x = W + 4; x >= -4; x -= 4) c.lineTo(x, top(i - 1, x));
+    c.closePath(); c.fillStyle = ROCK[i - 1]; c.fill();
+    c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 1; c.stroke();
+  }
+  c.restore();
+  // garis permukaan
+  c.beginPath();
+  for (let x = 0; x <= W; x += 4) c.lineTo(x, ero ? Math.max(eroY, top(NL, x)) : top(NL, x));
+  c.strokeStyle = css("--ink"); c.lineWidth = 1.6; c.stroke();
+
+  // nomor lapisan di tepi kiri
+  for (let i = 1; i <= NL; i++) {
+    const y = (top(i, 10) + top(i - 1, 10)) / 2;
+    if (!ero || y > eroY + 6) label(c, String(i), 12, y, { size: 12 });
+  }
+  // gaya kompresi
+  if (amp > 0) {
+    const ay = Y0 - 3 * h - A * f(0);
+    const len = 14 + amp * 0.3;
+    arrow(c, -2, Math.min(ay, H - 20), len, Math.min(ay, H - 20), css("--fault"));
+    const ay2 = Y0 - 3 * h - A * f(W);
+    arrow(c, W + 2, Math.min(ay2, H - 20), W - len, Math.min(ay2, H - 20), css("--fault"));
+  }
+  const surf = x => ero ? Math.max(eroY, top(NL, x)) : top(NL, x);
+  if (amp >= 20) {
+    label(c, "Antiklin", crest, Math.max(16, surf(crest) - 16), { size: 14, weight: 700 });
+    label(c, "Sinklin", trough, Math.max(16, surf(trough) - 16), { size: 14, weight: 700 });
+  }
+
+  // lapisan yang tersingkap di inti
+  const exposed = x => {
+    const y = surf(x) + 2;
+    for (let i = 1; i <= NL; i++) if (y >= top(i, x) && y < top(i - 1, x)) return i;
+    return 0;
+  };
+  const eC = exposed(crest), eT = exposed(trough);
+  const nm = i => i === 0 ? "batuan dasar" : "lapisan " + i;
+  let t;
+  if (amp < 20) {
+    t = `<p>Lapisan masih hampir mendatar. Menurut <b>hukum superposisi</b>, lapisan 1 di bawah paling tua dan lapisan 6 di atas paling muda.</p>`;
+  } else {
+    t = `<p>Gaya kompresi melipat lapisan. Lengkungan ke atas disebut <b>antiklin</b>, lengkungan ke bawah disebut <b>sinklin</b>.</p>`;
+    t += ero
+      ? `<p>Setelah permukaan tererosi, inti antiklin memperlihatkan <b>${nm(eC)}</b> (lebih tua), sedangkan inti sinklin memperlihatkan <b>${nm(eT)}</b> (lebih muda). Pola inilah yang dipakai di peta geologi untuk mengenali lipatan.</p>`
+      : `<p>Nyalakan erosi untuk melihat lapisan apa yang tersingkap di permukaan.</p>`;
+  }
+  $("foldRead").innerHTML = t;
+}
+$("foldLegend").innerHTML =
+  ROCK.slice(0, NL).map((col, i) => `<div><i style="background:${col}"></i>Lapisan ${i + 1}<span class="pct">${i === 0 ? "tertua" : i === NL - 1 ? "termuda" : ""}</span></div>`).reverse().join("");
+
+/* ---------- 2. Sesar ---------- */
+function drawFault() {
+  const type = $("faultType").value, v = +$("faultD").value;
+  $("faultDOut").textContent = v + " m";
+  const { c, W, H } = setup($("cvFault"), 0.55);
+  const d = v / 100 * H * 0.32;
+  const ink = css("--ink"), red = css("--fault");
+  c.fillStyle = css("--sky"); c.fillRect(0, 0, W, H);
+
+  if (type === "dekstral" || type === "sinistral") {
+    const s = type === "dekstral" ? 1 : -1, xf = W / 2, band = H / 6;
+    const drawMap = off => {
+      for (let k = -2; k < 9; k++) { c.fillStyle = ROCK[(k + 14) % 6]; c.fillRect(0, k * band + off, W, band); }
+      // sungai
+      c.beginPath();
+      for (let x = 0; x <= W; x += 4) c.lineTo(x, H * 0.52 + off + Math.sin(x / 38) * 6);
+      c.strokeStyle = "#3f7fb5"; c.lineWidth = 6; c.stroke();
+      // jalan
+      c.setLineDash([10, 7]); c.beginPath(); c.moveTo(0, H * 0.24 + off); c.lineTo(W, H * 0.24 + off);
+      c.strokeStyle = "#2b2b2b"; c.lineWidth = 3; c.stroke(); c.setLineDash([]);
+    };
+    c.save(); c.beginPath(); c.rect(0, 0, xf, H); c.clip(); drawMap(0); c.restore();
+    c.save(); c.beginPath(); c.rect(xf, 0, W - xf, H); c.clip(); drawMap(s * d); c.restore();
+    c.beginPath(); c.moveTo(xf, 0); c.lineTo(xf, H); c.strokeStyle = red; c.lineWidth = 3; c.stroke();
+    arrow(c, xf - 22, H * 0.82, xf - 22, H * 0.82 - s * 40, red);
+    arrow(c, xf + 22, H * 0.68, xf + 22, H * 0.68 + s * 40, red);
+    label(c, "Sungai", W * 0.15, H * 0.52 - 16, { size: 13 });
+    label(c, "Jalan", W * 0.15, H * 0.24 - 14, { size: 13 });
+    // panah utara
+    arrow(c, W - 26, 52, W - 26, 18, ink, 2);
+    label(c, "U", W - 26, 62, { size: 13, weight: 700 });
+    label(c, "Tampak atas (peta)", 12, 16, { size: 13, align: "left" });
+
+    $("faultRead").innerHTML = `
+      <p>Kedua blok bergeser <b>mendatar</b> sejauh ${v} m tanpa naik atau turun. Bidang sesarnya hampir tegak.</p>
+      <p>${s > 0
+        ? "Bila kamu berdiri di satu blok dan menghadap ke seberang sesar, blok seberang tampak bergeser ke <b>kanan</b>. Itu sebabnya disebut <b>menganan (dekstral)</b>."
+        : "Bila kamu berdiri di satu blok dan menghadap ke seberang sesar, blok seberang tampak bergeser ke <b>kiri</b>. Itu sebabnya disebut <b>mengiri (sinistral)</b>."}
+      Sungai dan jalan yang terpotong sesar ikut bergeser, dan pergeseran seperti ini sering dipakai untuk mengenali sesar di lapangan. Contohnya Sesar Sumatra, yang menganan.</p>`;
+    return;
+  }
+
+  const s = type === "normal" ? 1 : -1;
+  const dip = 60 * Math.PI / 180, g = H * 0.3, h = (H - g) / 4.6, x1 = W * 0.46;
+  const lx = y => x1 + (y - g) / Math.tan(dip);
+  const dx = d * Math.cos(dip) * s, dy = d * Math.sin(dip) * s;
+  const layers = (offY, offX) => {
+    for (let k = 0; k < 9; k++) {
+      c.fillStyle = ROCK[(5 - k + 12) % 6];
+      c.fillRect(-W, g + offY + k * h, 3 * W, h + .5);
+      c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(-W, g + offY + k * h, 3 * W, 1);
+    }
+    // penanda: lapisan batubara tipis supaya pergeseran mudah dilihat
+    c.fillStyle = "#222"; c.fillRect(-W, g + offY + 2 * h + h * 0.4, 3 * W, h * 0.2);
+  };
+  // blok alas (kiri bidang)
+  c.save(); c.beginPath(); c.moveTo(-10, -H); c.lineTo(lx(-H), -H); c.lineTo(lx(2 * H), 2 * H); c.lineTo(-10, 2 * H); c.closePath(); c.clip();
+  layers(0, 0); c.restore();
+  // blok atap (kanan bidang), digeser sepanjang bidang
+  c.save(); c.beginPath(); c.moveTo(lx(-H), -H); c.lineTo(W + 10, -H); c.lineTo(W + 10, 2 * H); c.lineTo(lx(2 * H), 2 * H); c.closePath(); c.clip();
+  layers(dy, dx); c.restore();
+  // bidang sesar
+  c.beginPath(); c.moveTo(lx(Math.min(g, g + dy) - 4), Math.min(g, g + dy) - 4); c.lineTo(lx(H), H);
+  c.strokeStyle = red; c.lineWidth = 3; c.stroke();
+  // arah gerak relatif
+  const my = g + (H - g) * 0.55, ux = Math.cos(dip), uy = Math.sin(dip), L = 34;
+  arrow(c, lx(my) + 18 - ux * L / 2 * s, my - uy * L / 2 * s, lx(my) + 18 + ux * L / 2 * s, my + uy * L / 2 * s, red);
+  arrow(c, lx(my) - 18 + ux * L / 2 * s, my + uy * L / 2 * s, lx(my) - 18 - ux * L / 2 * s, my - uy * L / 2 * s, red);
+  // gaya
+  const ay = g + (H - g) * 0.2 + Math.max(0, dy);
+  if (s > 0) { arrow(c, 30, ay, 4, ay, ink); arrow(c, W - 30, ay, W - 4, ay, ink); }
+  else { arrow(c, 4, ay, 30, ay, ink); arrow(c, W - 4, ay, W - 30, ay, ink); }
+  label(c, s > 0 ? "tarikan" : "tekanan", 40, ay - 16, { size: 12, align: "left" });
+  label(c, "Blok alas", W * 0.18, g + (H - g) * 0.82, { size: 14, weight: 700 });
+  label(c, "Blok atap", W * 0.8, g + (H - g) * 0.82, { size: 14, weight: 700 });
+  label(c, "Penampang (tampak samping)", 12, 16, { size: 13, align: "left" });
+
+  const throwM = Math.round(v * Math.sin(dip));
+  $("faultRead").innerHTML = s > 0
+    ? `<p>Gaya <b>tarikan</b> membuat <b>blok atap turun</b> relatif terhadap blok alas.</p><p>Pergeseran ${v} m sepanjang bidang yang miring 60° menghasilkan beda tinggi (<i>throw</i>) sekitar <b>${throwM} m</b>. Lapisan batubara hitam memudahkan melihat besar lompatannya. Sesar normal umum di zona pemekaran, misalnya graben.</p>`
+    : `<p>Gaya <b>tekanan (kompresi)</b> membuat <b>blok atap naik</b> menumpang di atas blok alas.</p><p>Pergeseran ${v} m sepanjang bidang yang miring 60° menghasilkan beda tinggi sekitar <b>${throwM} m</b>, sehingga lapisan tua berada di atas lapisan yang lebih muda. Bila bidangnya landai (di bawah 45°), sesar ini disebut sesar anjak (<i>thrust</i>).</p>`;
+}
+
+/* ---------- 3. Pendinginan magma ---------- */
+const MIN = {
+  basa: [["Plagioklas", "#d9d6cc", 50], ["Piroksen", "#2a2f26", 35], ["Olivin", "#7c8b3a", 15]],
+  intermediet: [["Plagioklas", "#e2ded3", 58], ["Hornblenda", "#1f2220", 25], ["Biotit", "#3a2a1c", 10], ["Kuarsa", "#a9adb0", 7]],
+  asam: [["Kuarsa", "#b4b8bb", 30], ["Feldspar alkali (ortoklas)", "#d9a08f", 35], ["Plagioklas", "#ece9e1", 25], ["Biotit", "#2b2118", 10]]
+};
+const NAMA = {
+  basa: { plut: "Gabro", vulk: "Basal", gelas: "Takilit (gelas basal)" },
+  intermediet: { plut: "Diorit", vulk: "Andesit", gelas: "Gelas vulkanik" },
+  asam: { plut: "Granit", vulk: "Riolit", gelas: "Obsidian" }
+};
+function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+let magmaSeed = 7;
+function rnd() { magmaSeed = (magmaSeed * 16807) % 2147483647; return magmaSeed / 2147483647; }
+
+function drawMagma() {
+  const si = +$("sio2").value, cool = +$("cool").value;
+  const kls = si < 52 ? "basa" : si < 63 ? "intermediet" : "asam";
+  const regime = cool >= 92 ? "gelas" : cool >= 50 ? "vulk" : "plut";
+  $("sio2Out").textContent = si + "%";
+  $("coolOut").textContent = regime === "plut" ? "lambat" : regime === "vulk" ? "cepat" : "sangat cepat";
+
+  const { c, W, H } = setup($("cvMagma"), 0.62);
+  const mins = MIN[kls];
+  const s = 2; // resolusi setengah
+  const w = Math.ceil(W / s), h = Math.ceil(H / s);
+  const img = c.createImageData(w, h), px = img.data;
+  magmaSeed = 7;
+
+  if (regime === "gelas") {
+    const base = kls === "asam" ? [22, 20, 24] : kls === "intermediet" ? [40, 42, 40] : [28, 30, 26];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const sheen = Math.max(0, Math.sin((x * 0.9 + y * 1.6) / 22) * Math.sin(Math.hypot(x - w * .3, y - h * .4) / 18));
+      const k = 4 * (y * w + x), add = sheen * 55;
+      px[k] = base[0] + add; px[k + 1] = base[1] + add; px[k + 2] = base[2] + add * 1.1; px[k + 3] = 255;
+    }
+  } else {
+    // ukuran sel kristal: besar bila lambat, sangat kecil bila cepat
+    const t = cool / 91;
+    const cell = Math.max(2.2, 46 * Math.pow(1 - t, 2.2) + 2.2);
+    const gw = Math.ceil(w / cell) + 1, gh = Math.ceil(h / cell) + 1;
+    const seeds = [];
+    const total = mins.reduce((a, m) => a + m[2], 0);
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+      let r = rnd() * total, m = 0;
+      while (r > mins[m][2]) { r -= mins[m][2]; m++; }
+      const col = hex(mins[m][1]), v = (rnd() - .5) * 26;
+      seeds.push({ x: (i + rnd()) * cell, y: (j + rnd()) * cell, c: col.map(q => q + v), sx: 0.7 + rnd() * 0.9 });
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const gi = Math.floor(x / cell), gj = Math.floor(y / cell);
+      let d1 = 1e9, d2 = 1e9, best = null;
+      for (let jj = gj - 1; jj <= gj + 1; jj++) for (let ii = gi - 1; ii <= gi + 1; ii++) {
+        if (ii < 0 || jj < 0 || ii >= gw || jj >= gh) continue;
+        const sd = seeds[jj * gw + ii], dx = (x - sd.x) * sd.sx, dy = y - sd.y, dd = dx * dx + dy * dy;
+        if (dd < d1) { d2 = d1; d1 = dd; best = sd; } else if (dd < d2) d2 = dd;
+      }
+      const edge = Math.sqrt(d2) - Math.sqrt(d1);
+      const dark = cell > 4 && edge < 0.9 ? 0.6 : 1;
+      const k = 4 * (y * w + x);
+      px[k] = best.c[0] * dark; px[k + 1] = best.c[1] * dark; px[k + 2] = best.c[2] * dark; px[k + 3] = 255;
+    }
+  }
+  const off = document.createElement("canvas"); off.width = w; off.height = h;
+  off.getContext("2d").putImageData(img, 0, 0);
+  c.imageSmoothingEnabled = regime === "gelas" || cool >= 70;
+  c.drawImage(off, 0, 0, W, H);
+  // skala
+  const bar = Math.round(W * 0.18);
+  c.fillStyle = "rgba(255,255,255,.85)"; c.fillRect(W - bar - 22, H - 32, bar + 12, 22);
+  c.fillStyle = "#1c2321"; c.fillRect(W - bar - 16, H - 18, bar, 3);
+  label(c, regime === "plut" ? "≈ 1 cm" : "≈ 1 cm", W - bar / 2 - 16, H - 25, { size: 11, halo: false });
+
+  const nama = NAMA[kls][regime];
+  const tekstur = regime === "plut" ? "faneritik: kristal besar, terlihat dengan mata telanjang"
+    : regime === "vulk" ? "afanitik: kristal sangat halus, perlu mikroskop"
+    : "gelasan: membeku sebelum sempat membentuk kristal";
+  const tempat = regime === "plut" ? "jauh di bawah permukaan (intrusif / plutonik)" : "di atau dekat permukaan (ekstrusif / vulkanik)";
+  $("magmaRead").innerHTML = `
+    <p class="tag">Magma ${kls} · SiO₂ ${si}%</p>
+    <p class="name">${nama}</p>
+    <p>Tekstur <b>${tekstur}</b>. Magma membeku ${tempat}.</p>
+    <p>${regime === "plut"
+      ? `Coba geser kecepatan pendinginan ke kanan: batuan dengan komposisi yang sama akan menjadi <b>${NAMA[kls].vulk}</b>.`
+      : regime === "vulk"
+        ? `Dengan komposisi yang sama, bila membeku perlahan di dalam bumi batuannya menjadi <b>${NAMA[kls].plut}</b>.`
+        : `Ion-ion tidak sempat tersusun menjadi kristal, sehingga batuan pecah dengan pecahan konkoidal yang tajam.`}</p>`;
+  $("magmaLegend").innerHTML = regime === "gelas" ? "" :
+    mins.map(m => `<div><i style="background:${m[1]}"></i>${m[0]}<span class="pct">± ${m[2]}%</span></div>`).join("");
+}
+
+/* ---------- 4. Mohs ---------- */
+const MINERAL = [
+  ["Talk", 1, "#e7e4da"], ["Gipsum", 2, "#f1ede4"], ["Kalsit", 3, "#e9e1cd"], ["Fluorit", 4, "#a98bc4"],
+  ["Apatit", 5, "#6f9e93"], ["Ortoklas", 6, "#e0b49d"], ["Kuarsa", 7, "#d9dde0"], ["Topaz", 8, "#e9c77a"],
+  ["Korundum", 9, "#8a3b45"], ["Intan", 10, "#eef3f6"]
+];
+const ALAT = [["Kuku jari", 2.5], ["Koin tembaga", 3], ["Pisau baja", 5.5], ["Kaca", 5.5], ["Kikir baja", 6.5]];
+$("tool").innerHTML =
+  `<optgroup label="Benda sehari-hari">${ALAT.map((a, i) => `<option value="a${i}">${a[0]} (${String(a[1]).replace(".", ",")})</option>`).join("")}</optgroup>` +
+  `<optgroup label="Mineral">${MINERAL.map((m, i) => `<option value="m${i}">${m[0]} (${m[1]})</option>`).join("")}</optgroup>`;
+$("sample").innerHTML = MINERAL.map((m, i) => `<option value="${i}">${m[0]} (${m[1]})</option>`).join("");
+$("tool").value = "a2"; $("sample").value = "2";
+$("scale").insertAdjacentHTML("beforeend",
+  Array.from({ length: 10 }, (_, i) => `<span class="tick" style="left:${i / 9 * 100}%">${i + 1}</span>`).join("") +
+  `<span class="pin t" id="pinT"></span><span class="pin s" id="pinS"></span>`);
+
+function alat() { const v = $("tool").value; return v[0] === "a" ? ALAT[+v.slice(1)] : MINERAL[+v.slice(1)]; }
+function sampel() { return MINERAL[+$("sample").value]; }
+const pos = hd => `calc(${(hd - 1) / 9 * 100}% )`;
+function siapMohs() {
+  const a = alat(), s = sampel();
+  $("slab").style.setProperty("--slab", s[2]);
+  $("slabName").textContent = s[0];
+  $("markEl").className = "mark";
+  $("pinT").style.left = pos(a[1]); $("pinT").textContent = "▼ " + a[0];
+  $("pinS").style.left = pos(s[1]); $("pinS").textContent = "▼ " + s[0];
+  const near = Math.abs(a[1] - s[1]) < 1.2;
+  $("pinS").style.top = near ? "14px" : "0";
+  $("mohsRead").innerHTML = `<p>${a[0]} (${String(a[1]).replace(".", ",")}) akan digoreskan ke ${s[0]} (${s[1]}). Tekan Gores.</p>`;
+}
+function gores() {
+  const a = alat(), s = sampel(), diff = a[1] - s[1], m = $("markEl");
+  let cls, t;
+  if (a[0] === s[0]) { cls = "faint"; t = `Mineral yang sama kerasnya hanya meninggalkan goresan sangat tipis atau tidak jelas sama sekali.`; }
+  else if (diff > 0.25) { cls = "groove"; t = `<b>${s[0]} tergores.</b> ${a[0]} lebih keras, jadi meninggalkan alur permanen. Kekerasan ${s[0]} berarti di bawah ${String(a[1]).replace(".", ",")}.`; }
+  else if (diff >= -0.25) { cls = "faint"; t = `Kekerasan keduanya hampir sama, jadi goresannya sangat tipis dan sulit dipastikan.`; }
+  else { cls = "powder"; t = `<b>${s[0]} tidak tergores.</b> ${a[0]} lebih lunak, jadi justru alatnya yang aus dan meninggalkan serbuk. Serbuk ini hilang bila diusap, berbeda dengan goresan asli.`; }
+  m.className = "mark " + cls;
+  if (reduce) m.classList.add("go"); else { void m.offsetWidth; m.classList.add("go"); }
+  $("mohsRead").innerHTML = `<p>${t}</p>`;
+}
+$("tool").addEventListener("change", siapMohs);
+$("sample").addEventListener("change", siapMohs);
+$("scratch").addEventListener("click", gores);
+
+/* ---------- Penggerak ---------- */
+function gambarSemua() { drawFold(); drawFault(); drawMagma(); }
+["foldAmp", "foldEro"].forEach(id => $(id).addEventListener("input", drawFold));
+["faultType", "faultD"].forEach(id => $(id).addEventListener("input", drawFault));
+let magmaRaf = 0;
+["sio2", "cool"].forEach(id => $(id).addEventListener("input", () => { cancelAnimationFrame(magmaRaf); magmaRaf = requestAnimationFrame(drawMagma); }));
+let rt;
+window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(gambarSemua, 120); });
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", gambarSemua);
+new MutationObserver(gambarSemua).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(gambarSemua);
+gambarSemua();
+siapMohs();
+gores();
+</script>
+</html>
